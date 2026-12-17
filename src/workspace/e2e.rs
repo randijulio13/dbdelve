@@ -965,6 +965,41 @@ fn the_close_all_chord_empties_the_strip(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn previous_connection_answers_the_keystroke_linux_reports_for_ctrl_shift_backtick(
+    cx: &mut TestAppContext,
+) {
+    store::tests::with_home(|| {
+        crate::IGNORE_ENVIRONMENT.set(true);
+        let (workspace, cx) = launch_connections(
+            cx,
+            "",
+            "",
+            &format!(
+                "{}{}{}",
+                sqlite_profile("a", "Birds", ""),
+                sqlite_profile("b", "Flocks", ""),
+                sqlite_profile("c", "Nests", ""),
+            ),
+        );
+        settle(cx);
+        assert_eq!(front_profile(&workspace, cx), "a");
+
+        // What GPUI's Linux backend makes of Ctrl-Shift-`: the shift goes
+        // into the symbol it types.
+        cx.simulate_keystrokes("ctrl-~");
+        settle(cx);
+        assert_eq!(front_profile(&workspace, cx), "c");
+
+        // The original spelling still steps back too.
+        cx.simulate_keystrokes("ctrl-shift-`");
+        settle(cx);
+        assert_eq!(front_profile(&workspace, cx), "b");
+
+        quit(workspace, cx);
+    });
+}
+
+#[gpui::test]
 fn a_row_panel_draft_keeps_its_tab_open_for_the_discard_question(cx: &mut TestAppContext) {
     store::tests::with_home(|| {
         let (workspace, cx) = launch_on_sqlite_holding(

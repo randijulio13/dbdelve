@@ -64,9 +64,11 @@ pub(crate) struct KeybindingSpec {
     /// `None` means global. Scoped bindings can still share a focus path --
     /// see [`contexts_overlap`].
     pub(crate) context: Option<&'static str>,
-    /// More than one only for `zoom_editor_in`, which ships both the shifted
-    /// and unshifted key so `+` reads the same on every layout. An override
-    /// replaces the whole list with a single chord.
+    /// More than one where a single spelling does not reach every platform or
+    /// layout: `zoom_editor_in` ships both the shifted and unshifted key so `+`
+    /// reads the same on every layout, and `previous_profile` the shifted
+    /// symbol Linux reports. An override replaces the whole list with a
+    /// single chord.
     pub(crate) defaults: &'static [&'static str],
     /// Platform-specific actions stay out of the keymap and Settings on other
     /// platforms.
@@ -181,7 +183,11 @@ registry! {
     ("next_tab", "Next Tab", None, ["ctrl-tab"], NextTab),
     ("previous_tab", "Previous Tab", None, ["ctrl-shift-tab"], PreviousTab),
     ("next_profile", "Next Connection", None, ["ctrl-`"], NextProfile),
-    ("previous_profile", "Previous Connection", None, ["ctrl-shift-`"], PreviousProfile),
+    // Both spellings, as `zoom_editor_in` ships `+` and `=`: GPUI on Linux
+    // reads a shifted symbol as the character it types with no shift
+    // (`keystroke_from_xkb`), so Ctrl-Shift-` arrives there as `ctrl-~` and
+    // the first spelling alone is never matched.
+    ("previous_profile", "Previous Connection", None, ["ctrl-shift-`", "ctrl-~"], PreviousProfile),
     ("show_editor", "Dismiss", None, ["escape"], ShowEditor),
     // Still keyed by the id of the cycle this replaced, so an override saved
     // against it keeps working.
